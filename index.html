@@ -67,6 +67,9 @@ body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSys
 .tag.cd{background:#fff1d6;color:#a35a00}
 .tag.gk{background:#dcfce7;color:#15803d}
 .tag.ck{background:#ffe4e6;color:#be123c}
+.tag.so{background:#e0f2fe;color:#0369a1}
+.tag.hinh{background:#fef3c7;color:#b45309}
+.filters.mon button.on{background:var(--brand);border-color:var(--brand)}
 .item .go{color:#a5b0c2;font-size:18px}
 
 /* Timeline */
@@ -96,6 +99,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px}
       <button class="on" data-view="time">Theo thời gian</button>
     </div>
     <input class="search" id="q" type="search" placeholder="Tìm bài: tích phân, mặt phẳng, chữa đề…" autocomplete="off">
+    <div class="filters mon" id="mon"></div>
     <div class="filters" id="filters"></div>
   </div>
 
@@ -109,17 +113,19 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px}
    chuong : mã chương (xem CHUONG bên dưới)
    loai   : bt (bài tập) | lt (lý thuyết) | cd (chữa đề) | gk (ôn giữa kỳ) | ck (ôn cuối kỳ)
    ngay   : 'dd/mm/yyyy'
+   mon    : 'so' (Số – đại số, giải tích) | 'hinh' (Hình học) | 'so hinh' (đề tổng hợp cả hai)
+            không ghi thì lấy theo chương: c1, c3, c4, c6 → Số; c2, c5 → Hình
    ============================================================ */
 var BUOI = [
-  {file:'OnHKIDaiSoBuoi4.html', ngay:'10/12/2026', chuong:'ot', loai:'ck', ten:'Ôn thi học kỳ 1 – Đại số Buổi 4 (tăng buổi ôn tập)', mota:'Tăng buổi ôn tập cuối kì – Dạng 3: Tiệm cận – tương giao; trắc nghiệm, đúng – sai, trả lời ngắn và bài tập về nhà'},
-  {file:'OnHKIHinhHocOxyzBuoi2.html', ngay:'11/12/2026', chuong:'ot', loai:'ck', ten:'Ôn thi học kỳ 1 – Hình học Oxyz Buổi 2', mota:'Tọa độ của vectơ và điểm, tích vô hướng, góc giữa hai vectơ, bài toán thực tế trong Oxyz; trắc nghiệm, đúng – sai, trả lời ngắn và bài tập về nhà'},
-  {file:'OnHKIDeTangBuoi03.html', ngay:'08/12/2026', chuong:'ot', loai:'ck', ten:'Ôn tập học kì 1 – Đề tăng buổi 03', mota:'Đề kiểm tra học kì 1: trắc nghiệm, đúng – sai và trả lời ngắn'},
-  {file:'OnHKIDeTangBuoi02.html', ngay:'08/12/2026', chuong:'ot', loai:'ck', ten:'Ôn tập học kì 1 – Đề tăng buổi 02', mota:'Đề kiểm tra học kì 1: trắc nghiệm, đúng – sai và trả lời ngắn'},
-  {file:'DeTangBuoi01_OnHKI.html', ngay:'08/12/2026', chuong:'ot', loai:'ck', ten:'Ôn tập học kì 1 – Đề tăng buổi 01', mota:'Đề kiểm tra học kì I: trắc nghiệm, đúng – sai, trả lời ngắn'},
-  {file:'OnHKIDaiSoBuoi3.html', ngay:'09/12/2026', chuong:'ot', loai:'ck', ten:'Ôn thi học kỳ 1 – Đại số Buổi 3', mota:'Dạng 2: Giá trị lớn nhất – giá trị nhỏ nhất (max – min, tt); trắc nghiệm, đúng – sai, trả lời ngắn và bài tập về nhà'},
-  {file:'OnHKIDaiSoBuoi2.html', ngay:'07/12/2026', chuong:'ot', loai:'ck', ten:'Ôn thi học kỳ 1 – Đại số Buổi 2', mota:'Dạng 2: Giá trị lớn nhất – giá trị nhỏ nhất (max – min); trắc nghiệm, đúng – sai, trả lời ngắn và bài tập về nhà'},
-  {file:'OnHKIHinhHocOxyzBuoi1.html', ngay:'04/12/2026', chuong:'ot', loai:'ck', ten:'Ôn thi học kỳ 1 – Hình học Oxyz Buổi 1', mota:'Vectơ trong không gian, tọa độ của vectơ và điểm; trắc nghiệm, đúng – sai, trả lời ngắn và bài tập về nhà'},
-  {file:'OnHKIDaiSoBuoi1.html', ngay:'02/12/2026', chuong:'ot', loai:'ck', ten:'Ôn thi học kỳ 1 – Đại số Buổi 1', mota:'Dạng 1: Đơn điệu, cực trị, dạng đồ thị; trắc nghiệm, đúng – sai, trả lời ngắn và bài tập về nhà'},
+  {file:'OnHKIDaiSoBuoi4.html', ngay:'10/12/2026', chuong:'ot', mon:'so', loai:'ck', ten:'Ôn thi học kỳ 1 – Đại số Buổi 4 (tăng buổi ôn tập)', mota:'Tăng buổi ôn tập cuối kì – Dạng 3: Tiệm cận – tương giao; trắc nghiệm, đúng – sai, trả lời ngắn và bài tập về nhà'},
+  {file:'OnHKIHinhHocOxyzBuoi2.html', ngay:'11/12/2026', chuong:'ot', mon:'hinh', loai:'ck', ten:'Ôn thi học kỳ 1 – Hình học Oxyz Buổi 2', mota:'Tọa độ của vectơ và điểm, tích vô hướng, góc giữa hai vectơ, bài toán thực tế trong Oxyz; trắc nghiệm, đúng – sai, trả lời ngắn và bài tập về nhà'},
+  {file:'OnHKIDeTangBuoi03.html', ngay:'08/12/2026', chuong:'ot', mon:'so hinh', loai:'ck', ten:'Ôn tập học kì 1 – Đề tăng buổi 03', mota:'Đề kiểm tra học kì 1: trắc nghiệm, đúng – sai và trả lời ngắn'},
+  {file:'OnHKIDeTangBuoi02.html', ngay:'08/12/2026', chuong:'ot', mon:'so hinh', loai:'ck', ten:'Ôn tập học kì 1 – Đề tăng buổi 02', mota:'Đề kiểm tra học kì 1: trắc nghiệm, đúng – sai và trả lời ngắn'},
+  {file:'DeTangBuoi01_OnHKI.html', ngay:'08/12/2026', chuong:'ot', mon:'so hinh', loai:'ck', ten:'Ôn tập học kì 1 – Đề tăng buổi 01', mota:'Đề kiểm tra học kì I: trắc nghiệm, đúng – sai, trả lời ngắn'},
+  {file:'OnHKIDaiSoBuoi3.html', ngay:'09/12/2026', chuong:'ot', mon:'so', loai:'ck', ten:'Ôn thi học kỳ 1 – Đại số Buổi 3', mota:'Dạng 2: Giá trị lớn nhất – giá trị nhỏ nhất (max – min, tt); trắc nghiệm, đúng – sai, trả lời ngắn và bài tập về nhà'},
+  {file:'OnHKIDaiSoBuoi2.html', ngay:'07/12/2026', chuong:'ot', mon:'so', loai:'ck', ten:'Ôn thi học kỳ 1 – Đại số Buổi 2', mota:'Dạng 2: Giá trị lớn nhất – giá trị nhỏ nhất (max – min); trắc nghiệm, đúng – sai, trả lời ngắn và bài tập về nhà'},
+  {file:'OnHKIHinhHocOxyzBuoi1.html', ngay:'04/12/2026', chuong:'ot', mon:'hinh', loai:'ck', ten:'Ôn thi học kỳ 1 – Hình học Oxyz Buổi 1', mota:'Vectơ trong không gian, tọa độ của vectơ và điểm; trắc nghiệm, đúng – sai, trả lời ngắn và bài tập về nhà'},
+  {file:'OnHKIDaiSoBuoi1.html', ngay:'02/12/2026', chuong:'ot', mon:'so', loai:'ck', ten:'Ôn thi học kỳ 1 – Đại số Buổi 1', mota:'Dạng 1: Đơn điệu, cực trị, dạng đồ thị; trắc nghiệm, đúng – sai, trả lời ngắn và bài tập về nhà'},
   {file:'NguyenHamTichPhanBuoi17.html', ngay:'02/12/2026', chuong:'c4', loai:'bt', ten:'Ôn tập nguyên hàm – tích phân – Buổi 17', mota:'Diện tích, thể tích bằng tích phân; trắc nghiệm, đúng – sai, trả lời ngắn và bài tập về nhà'},
   {file:'UngDungHinhHocTichPhanBuoi16.html', ngay:'28/11/2026', chuong:'c4', loai:'bt', ten:'Ứng dụng hình học của tích phân – Buổi 16', mota:'Thể tích vật thể, khối tròn xoay, diện tích hình phẳng; trắc nghiệm, đúng – sai, trả lời ngắn và bài tập về nhà'},
   {file:'UngDungHinhHocTichPhanBuoi15.html', ngay:'25/11/2026', chuong:'c4', loai:'bt', ten:'Ứng dụng hình học của tích phân – Buổi 15', mota:'Dạng 2: Thể tích vật thể theo mặt cắt, thể tích khối tròn xoay và bài tập về nhà'},
@@ -133,11 +139,11 @@ var BUOI = [
   {file:'TomTatKienThucPTMatPhang.html', ngay:'07/11/2026', chuong:'c5', loai:'lt', ten:'Tóm tắt kiến thức phương trình mặt phẳng', mota:'Công thức và phương pháp theo từng dạng bài'},
   {file:'PTMatPhangBuoi6.html', ngay:'06/11/2026', chuong:'c5', loai:'bt', ten:'Ôn tập phương trình mặt phẳng (tt) – Buổi 6', mota:'Mặt phẳng song song, vuông góc, khoảng cách, tâm tỉ cự và bài toán thực tế'},
   {file:'NguyenHamOnTapBuoi10.html', ngay:'04/11/2026', chuong:'c4', loai:'bt', ten:'Ôn tập nguyên hàm - Buổi 10', mota:'Nguyên hàm, tích phân cơ bản và ứng dụng thực tế'},
-  {file:'OnGiuaKi1Buoi8.html', ngay:'30/10/2026', chuong:'ot', loai:'gk', ten:'Ôn tập giữa kì 1 - Buổi 8', mota:'Đề thi giữa kì 1 Toán 12 (2026 – 2027) – Mã đề 301, 302, 301 – Lý Thái Tổ'},
-  {file:'OnGiuaKi1Buoi7.html', ngay:'28/10/2026', chuong:'ot', loai:'gk', ten:'Ôn tập giữa kì 1 - Buổi 7', mota:'Đề thi giữa kì 1 Toán 12 (2026 – 2027) – Mã đề 201, 202'},
+  {file:'OnGiuaKi1Buoi8.html', ngay:'30/10/2026', chuong:'ot', mon:'so hinh', loai:'gk', ten:'Ôn tập giữa kì 1 - Buổi 8', mota:'Đề thi giữa kì 1 Toán 12 (2026 – 2027) – Mã đề 301, 302, 301 – Lý Thái Tổ'},
+  {file:'OnGiuaKi1Buoi7.html', ngay:'28/10/2026', chuong:'ot', mon:'so hinh', loai:'gk', ten:'Ôn tập giữa kì 1 - Buổi 7', mota:'Đề thi giữa kì 1 Toán 12 (2026 – 2027) – Mã đề 201, 202'},
   {file:'OnGiuaKi1TiemCanTuongGiaoBuoi2.html', ngay:'26/10/2026', chuong:'c1', loai:'gk', ten:'Ôn tập giữa kì 1 Hàm số - Tiệm cận, Tương giao - Buổi 2', mota:'Dạng 4 – Tiệm cận, Dạng 5 – Tương giao (đề A, B)'},
   {file:'OnGiuaKi1TiemCanTuongGiaoBuoi1.html', ngay:'23/10/2026', chuong:'c1', loai:'gk', ten:'Ôn tập giữa kì 1 Hàm số - Tiệm cận, Tương giao - Buổi 1', mota:'Dạng 4 – Tiệm cận, Dạng 5 – Tương giao (đề A, B)'},
-  {file:'TangCuongGiuaKi1De101102103.html', ngay:'21/10/2026', chuong:'ot', loai:'gk', ten:'Tăng cường giữa kì 1', mota:'Đề thi giữa kì 1 Toán 12 (2026 – 2027) – Mã đề 101, 102, 103'},
+  {file:'TangCuongGiuaKi1De101102103.html', ngay:'21/10/2026', chuong:'ot', mon:'so hinh', loai:'gk', ten:'Tăng cường giữa kì 1', mota:'Đề thi giữa kì 1 Toán 12 (2026 – 2027) – Mã đề 101, 102, 103'},
   {file:'OnGiuaKi1MaxMinBuoi2.html', ngay:'21/10/2026', chuong:'c1', loai:'gk', ten:'Ôn tập giữa kì 1 Hàm số - Max Min (tt) - Buổi 2', mota:'Dạng 3 – Max Min hàm số (tt) (2 mã đề A, B)'},
   {file:'OnTapGiuaKi1HamSoBuoi3.html', ngay:'19/10/2026', chuong:'c1', loai:'gk', ten:'Ôn tập giữa kì 1 Hàm số - Buổi 3', mota:'Dạng 3 – Max Min hàm số (2 mã đề)'},
   {file:'OnGiuaKi1VectoBuoi2.html', ngay:'16/10/2026', chuong:'c2', loai:'gk', ten:'Ôn Giữa Kì 1 Vecto - Buổi 2', mota:'Dạng 6 – Vectơ trong không gian Oxyz (2 mã đề A, B)'},
@@ -145,7 +151,7 @@ var BUOI = [
   {file:'OnTapGiuaKi1HamSoBuoi1.html', ngay:'12/10/2026', chuong:'c1', loai:'gk', ten:'Ôn tập giữa kì 1 Hàm số - Buổi 1', mota:'Dạng 1 – Đơn điệu hàm số (2 mã đề)'},
   {file:'OnGiuaKi1VectoBuoi1.html', ngay:'09/10/2026', chuong:'c2', loai:'gk', ten:'Ôn Giữa Kì 1 Vecto - Buổi 1', mota:'Dạng 6 – Đề A'},
   {file:'TichPhanCasioBuoi3.html', ngay:'07/10/2026', chuong:'c4', loai:'bt', ten:'Tích Phân: Casio - Buổi 3'},
-  {file:'BaiTapChuaDe.html',   ngay:'05/10/2026', chuong:'ot', loai:'cd', ten:'Chữa đề lần 3',       mota:'Ứng dụng đạo hàm – Nguyên hàm'},
+  {file:'BaiTapChuaDe.html',   ngay:'05/10/2026', chuong:'ot', mon:'so', loai:'cd', ten:'Chữa đề lần 3',       mota:'Ứng dụng đạo hàm – Nguyên hàm'},
   {file:'PTMTBuoi5.html',      ngay:'02/10/2026', chuong:'c5', loai:'bt', ten:'Phương trình mặt phẳng – Buổi 5'},
   {file:'NguyenHamBuoi8.html', ngay:'30/09/2026', chuong:'c4', loai:'bt', ten:'Tích phân – Buổi 2'},
   {file:'NguyenHamBuoi7.html', ngay:'28/09/2026', chuong:'c4', loai:'bt', ten:'Tích phân – Buổi 1'},
@@ -164,11 +170,14 @@ var CHUONG = [
   {id:'c5', so:'V',  ten:'Phương pháp tọa độ trong không gian',       mau:'var(--c5)'},
   {id:'c6', so:'VI', ten:'Xác suất có điều kiện',                     mau:'var(--c6)'}
 ];
+var MONTEN = {so:'Số', hinh:'Hình'};
+var MONCHUONG = {c1:'so', c3:'so', c4:'so', c6:'so', c2:'hinh', c5:'hinh'};
+function mon(b){ return (b.mon || MONCHUONG[b.chuong] || 'so hinh').split(' '); }
 var LOAI = {bt:'Bài tập', lt:'Lý thuyết', cd:'Chữa đề', gk:'Ôn giữa kỳ', ck:'Ôn cuối kỳ'};
 var THANG = ['Tháng 1','Tháng 2','Tháng 3','Tháng 4','Tháng 5','Tháng 6','Tháng 7','Tháng 8','Tháng 9','Tháng 10','Tháng 11','Tháng 12'];
 
 /* ============================================================ */
-var view = 'time', loc = 'all';
+var view = 'time', loc = 'all', lm = 'all';
 function key(d){var p=d.split('/');return p[2]+p[1]+p[0];}
 function norm(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();}
 BUOI.sort(function(a,b){return key(b.ngay).localeCompare(key(a.ngay));});
@@ -179,7 +188,7 @@ function item(b, dot){
   return '<a class="item" href="'+b.file+'">'+
     '<div class="date"><b>'+p[0]+'</b><small>th '+(+p[1])+'</small></div>'+
     '<div class="info"><div class="t">'+b.ten+'</div>'+
-    '<div class="d"><span class="tag '+b.loai+'">'+LOAI[b.loai]+'</span>'+
+    '<div class="d"><span class="tag '+b.loai+'">'+LOAI[b.loai]+'</span>'+mon(b).map(function(k){return '<span class="tag '+k+'">'+MONTEN[k]+'</span>';}).join('')+
     (dot?'<span class="dot" style="background:'+c.mau+'"></span>'+(c.id==='ot'?'Ôn tập':'Chương '+c.so)+(b.mota?' · ':''):'')+
     (b.mota||'')+'</div></div><div class="go">›</div></a>';
 }
@@ -188,9 +197,10 @@ function render(){
   var q = norm(document.getElementById('q').value.trim());
   var list = BUOI.filter(function(b){
     if (loc!=='all' && b.loai!==loc) return false;
+    if (lm!=='all' && mon(b).indexOf(lm)<0) return false;
     if (!q) return true;
     var c=C[b.chuong];
-    return norm(b.ten+' '+(b.mota||'')+' '+c.ten+' '+LOAI[b.loai]+' '+b.ngay).indexOf(q)>=0;
+    return norm(b.ten+' '+(b.mota||'')+' '+c.ten+' '+LOAI[b.loai]+' '+mon(b).map(function(k){return MONTEN[k];}).join(' ')+' '+b.ngay).indexOf(q)>=0;
   });
   var h='';
   if (!list.length) h='<div class="empty">Không tìm thấy bài phù hợp.</div>';
@@ -220,6 +230,12 @@ var fh='<button class="on" data-f="all">Tất cả</button>';
 ['bt','lt','gk','ck','cd'].forEach(function(k){ if(co[k]) fh+='<button data-f="'+k+'">'+LOAI[k]+'</button>'; });
 document.getElementById('filters').innerHTML=fh;
 
+/* Phân loại Số – Hình */
+document.getElementById('mon').innerHTML='<button class="on" data-m="all">Số &amp; Hình</button><button data-m="so">Số</button><button data-m="hinh">Hình</button>';
+document.getElementById('mon').onclick=function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  lm=b.dataset.m; [].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);}); render();
+};
 document.getElementById('filters').onclick=function(e){
   var b=e.target.closest('button'); if(!b) return;
   loc=b.dataset.f; [].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);}); render();
